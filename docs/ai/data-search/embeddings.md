@@ -40,11 +40,17 @@ function cosineSimilarity(a: number[], b: number[]): number {
 
 | モデル | 提供元 | 次元数 | 特徴 |
 |---|---|---|---|
-| text-embedding-3-small | OpenAI | 1536 | コスパ良し |
+| text-embedding-3-small | OpenAI | 1536 | コスパ良し。定番の標準選択肢 |
 | text-embedding-3-large | OpenAI | 3072 | 高精度 |
 | text-embedding-ada-002 | OpenAI | 1536 | 旧世代、移行推奨 |
-| embed-v3 | Cohere | 1024 | 多言語対応が強い |
-| mxbai-embed-large | MixedBread | 1024 | OSS、ローカル実行可能 |
+| gemini-embedding-001 | Google | 3072（縮小可） | MTEB 上位。多言語に強い |
+| voyage-4 系（large / 標準 / lite） | Voyage AI | 可変 | テキスト RAG の精度とコストのバランスで評価が高い。画像・動画は multimodal 版を使う |
+| Cohere Embed 系 | Cohere | モデルによる | 多言語対応が強い。世代更新が続いているため最新版を確認する |
+| Qwen3-Embedding | Alibaba（OSS） | モデルによる | OSS の上位。ローカル・自社運用向き |
+
+:::note[2026年12月時点]
+Embedding モデルの順位は MTEB などのベンチマークで頻繁に入れ替わる。ベンチマークは英語中心で、日本語や自社ドメインでは結果が変わるため、自社データの検索評価（[Evals](/ai/mlops/evals)）で最終判断する。
+:::
 
 ## 実装例
 
@@ -118,6 +124,8 @@ LIMIT 5;
 
 次元数が大きいほど検索精度は上がるが、ストレージ・計算コストも増える。
 用途に合わせて次元数を選ぶ。
+
+OpenAI の text-embedding-3 系や Gemini Embedding などは、出力ベクトルを先頭から切り詰めて次元を減らせる（Matryoshka 表現学習）。精度の低下を抑えつつ、保存コストと検索速度を調整できる。
 
 ### モデルは統一する
 

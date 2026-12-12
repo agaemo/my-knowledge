@@ -3,7 +3,9 @@
 ## 何か
 
 LLMアプリケーションと外部ツール・データソースを接続するための標準プロトコル。
-Anthropicが2024年11月に公開したオープン標準。
+Anthropicが2024年11月に公開したオープン標準。現在は Linux Foundation 傘下の Agentic AI Foundation（AAIF）が運営に関わり、OpenAI・Google など他社のクライアントにも広く採用されている。
+
+仕様は日付でバージョン管理される。2026年12月時点の最新は **2026-07-28 版**で、初公開以来最大の変更が入った（[仕様の変更点](#仕様の変遷)参照）。
 
 ```mermaid
 flowchart LR
@@ -32,8 +34,8 @@ flowchart TB
         end
     end
 
-    C1 <-->|stdio/SSE| S1["MCPサーバーA\n（ファイルDB）"]
-    C2 <-->|stdio/SSE| S2["MCPサーバーB\n（GitHub API）"]
+    C1 <-->|stdio/Streamable HTTP| S1["MCPサーバーA\n（ファイルDB）"]
+    C2 <-->|stdio/Streamable HTTP| S2["MCPサーバーB\n（GitHub API）"]
 ```
 
 ## MCPサーバーが提供できるもの
@@ -110,25 +112,42 @@ await server.connect(transport);
 }
 ```
 
-### SSE（Server-Sent Events）
+### Streamable HTTP
 
-HTTP経由のリモート通信。Webサービスとして提供する場合に使う。
+HTTP経由のリモート通信。Webサービスとして提供する場合に使う。リモートMCPサーバーの標準のトランスポート。
+
+:::note[旧 HTTP+SSE は非推奨]
+以前のリモート接続は HTTP+SSE だったが、2026-07-28 版で非推奨に分類された。新規に作るリモートサーバーは Streamable HTTP を使う。
+:::
+
+## 仕様の変遷
+
+| 版 | 主な変更 |
+|---|---|
+| 2024-11-05 | 初版。stdio と HTTP+SSE |
+| 2025-03-26 〜 2025-11-25 | Streamable HTTP の導入、OAuth による認可の整備 |
+| 2026-07-28 | ステートレス化。セッションを廃止し、各リクエストにプロトコル版とクライアント能力を載せる。`server/discover` で対応版・能力を公開。Roots・Sampling・Logging が非推奨。OAuth のミックスアップ攻撃対策として認可レスポンスの issuer 検証を追加。機能の非推奨化に最低12か月の猶予を置くポリシーを導入 |
+
+ステートレスになったことで、サーバーを水平スケールしやすくなった（セッション固定が不要）。2027年以降は3月・9月の年2回リリースの予定。
+
+:::note[SDK と仕様の版]
+上のコード例の API は SDK の版によって異なる。実装時は使う SDK の公式ドキュメントと、対応している仕様の版を確認する。
+:::
 
 ## セキュリティ考慮点
 
 - MCPサーバーはLLMの代わりにツールを実行するため、Prompt Injectionの経路になりうる
 - サーバーに渡す権限は最小限にする
 - 外部から取得したデータをそのままツール引数に使わない
+- 出所の不明なコミュニティ製サーバーはコードを確認してから使う（ツール説明にも指示を仕込める）
+- リモートサーバーは OAuth による認可を使い、トークンの権限スコープを絞る
 
-## 主要なコミュニティサーバー
+## 主要なサーバー
 
-- `@modelcontextprotocol/server-filesystem` - ファイル操作
-- `@modelcontextprotocol/server-github` - GitHub API
-- `@modelcontextprotocol/server-postgres` - PostgreSQL
-- `@modelcontextprotocol/server-puppeteer` - ブラウザ操作
-- `@modelcontextprotocol/server-slack` - Slack
+- `@modelcontextprotocol/server-filesystem` - ファイル操作（公式の参照実装）
+- GitHub・Slack・DB・ブラウザ操作などは、参照実装の多くがアーカイブされ、各サービス提供元の公式MCPサーバーに移っている。利用時は各サービスの公式ドキュメントを確認する
 
 ## Claude Codeとの関係
 
 Claude Codeは MCP クライアントとして動作する。
-`.claude/settings.json` でMCPサーバーを設定すると、Claude Codeがそのツールを使えるようになる。
+`claude mcp add` コマンド、またはプロジェクト直下の `.mcp.json` でMCPサーバーを設定すると、Claude Codeがそのツールを使えるようになる。

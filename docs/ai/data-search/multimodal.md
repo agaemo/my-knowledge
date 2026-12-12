@@ -61,10 +61,14 @@ PDF・スライドをそのまま入力し、レイアウトや図表を含め�
 
 | モデル | 提供元 | 対応モダリティ |
 |---|---|---|
-| GPT-4o | OpenAI | テキスト・画像・音声 |
-| Claude 3.5 / 3 シリーズ | Anthropic | テキスト・画像・PDF |
-| Gemini 1.5 / 2.0 | Google | テキスト・画像・音声・動画 |
-| LLaVA / LLaMA 3.2 | Meta（OSS） | テキスト・画像 |
+| GPT-6 系 | OpenAI | テキスト・画像・音声 |
+| Claude 5 系（Fable / Opus / Sonnet / Haiku） | Anthropic | テキスト・画像・PDF |
+| Gemini 4 系 | Google | テキスト・画像・音声・動画 |
+| Qwen-VL 系など | OSS（Alibaba ほか） | テキスト・画像 |
+
+:::note[2026年12月時点]
+モデルの世代交代は速い。型番・対応モダリティは採用前に各社の公式ドキュメントで確認する。
+:::
 
 ## 実装例（画像 + テキストの入力）
 
@@ -80,7 +84,7 @@ async function analyzeImage(imagePath: string, question: string) {
   const base64Image = imageData.toString('base64')
 
   const response = await client.messages.create({
-    model: 'claude-sonnet-4-6',
+    model: 'claude-sonnet-5-5',
     max_tokens: 1024,
     messages: [
       {

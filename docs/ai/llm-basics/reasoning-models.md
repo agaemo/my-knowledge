@@ -2,6 +2,7 @@
 
 答える前に「考える」ステップを持つ LLM のカテゴリ。  
 2024年に OpenAI が o1 を発表し、思考プロセスを明示的に生成するアプローチが広まった。
+2026年時点では推論が主要モデルの標準機能になり、「推論モデル」という独立したカテゴリより「思考量を調整できる LLM」として扱うのが実態に近い。
 
 ## 通常の LLM との違い
 
@@ -54,10 +55,15 @@ CoT:        プロンプトで「段階的に考えて」と指示する
 
 | モデル | 提供元 | 特徴 |
 |---|---|---|
-| o1 / o3 / o4-mini | OpenAI | thinking tokens を内部生成。難易度に応じて思考量が変わる |
-| Claude（extended thinking） | Anthropic | thinking ブロックを明示的に出力できる |
-| DeepSeek-R1 | DeepSeek | オープンソースの推論モデル。o1 に匹敵する性能 |
-| Gemini 2.0 Flash Thinking | Google | 高速な推論特化モデル |
+| o1 / o3 / o4-mini | OpenAI | 推論モデルの先駆け。thinking tokens を内部生成する専用モデルだった |
+| GPT-5 / GPT-6 系 | OpenAI | 推論を標準搭載。推論量（reasoning effort）を指定して使い分ける |
+| Claude 5 系（extended thinking） | Anthropic | thinking ブロックを出力でき、思考量を制御できる |
+| Gemini 3 / 4 系 | Google | thinking を標準搭載。思考量を指定して使い分ける |
+| DeepSeek-R1 系 | DeepSeek | オープンウェイトの推論モデル。OSS 推論モデルの普及を牽引した |
+
+:::note[2026年12月時点]
+型番は更新が速い。「専用の推論モデルを選ぶ」より「同じモデルで思考量（effort / budget）を調整する」設計が主流になっている。採用時は各社の公式ドキュメントで確認する。
+:::
 
 ## トレードオフ
 
